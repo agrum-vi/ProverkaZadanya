@@ -1,0 +1,93 @@
+// This is your Prisma schema file.
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Teacher {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String
+  name          String
+  createdAt     DateTime @default(now())
+  assignments   Assignment[]
+}
+
+model Assignment {
+  id             String   @id @default(uuid())
+  title          String
+  description    String
+  starterCode    String?
+  timeLimitMin   Int
+  teacherId      String
+  teacher        Teacher  @relation(fields: [teacherId], references: [id])
+  expectedOutput String?
+  testInput      String?
+  sessions       SessionAssignment[]
+  submissions    Submission[]
+  createdAt      DateTime @default(now())
+}
+
+model Session {
+  id          String         @id @default(uuid())
+  slug        String         @unique
+  isActive    Boolean        @default(true)
+  startsAt    DateTime       @default(now())
+  endsAt      DateTime?
+  students    StudentSession[]
+  assignments SessionAssignment[]
+  createdAt   DateTime       @default(now())
+}
+
+model SessionAssignment {
+  id           String     @id @default(uuid())
+  sessionId    String
+  session      Session    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  order        Int        @default(0)
+
+  @@unique([sessionId, assignmentId])
+  @@index([sessionId, order])
+}
+
+model StudentSession {
+  id          String     @id @default(uuid())
+  sessionId   String
+  session     Session    @relation(fields: [sessionId], references: [id])
+  studentName String
+  token       String     @unique
+  submissions Submission[]
+  createdAt   DateTime   @default(now())
+}
+
+model Submission {
+  id               String         @id @default(uuid())
+  studentSessionId String
+  studentSession   StudentSession @relation(fields: [studentSessionId], references: [id])
+  assignmentId     String
+  assignment       Assignment     @relation(fields: [assignmentId], references: [id])
+  code             String
+  version          Int            @default(1)
+  submittedAt      DateTime       @default(now())
+  grade            String?
+  teacherComment   String?
+  cheatLogs        CheatLog[]
+  output           String?
+  passed           Boolean?
+}
+
+model CheatLog {
+  id           String   @id @default(uuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id])
+  eventType    String
+  timestamp    DateTime @default(now())
+  details      String?
+}
