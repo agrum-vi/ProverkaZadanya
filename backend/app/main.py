@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import get_engine, Base
-from app.routers import auth, assignments, submissions, groups, analytics, execute
+from app.routers import auth, assignments, submissions, groups, analytics, execute, ai
 
 # Register models (import all models so SQLAlchemy knows about them)
 import app.models.user

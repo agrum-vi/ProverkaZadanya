@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "change-this-to-a-secure-secret-key-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:8000"]
+    CORS_ORIGINS: List[str] = ["*"]
     
     model_config = {"env_file": ".env"}
 
