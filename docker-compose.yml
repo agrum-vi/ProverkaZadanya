@@ -24,7 +24,7 @@ services:
     environment:
       DATABASE_URL: postgresql://platform_user:platform_password@postgres:5432/platform_db
       SECRET_KEY: change-this-to-a-secure-secret-key-in-production
-      CORS_ORIGINS: '["http://localhost:3000","http://localhost:8000"]'
+      CORS_ORIGINS: '["http://localhost:3000","http://localhost:8000","http://10.128.119.31:3000","http://10.128.119.31:8000"]'
     ports:
       - "8000:8000"
     depends_on:
